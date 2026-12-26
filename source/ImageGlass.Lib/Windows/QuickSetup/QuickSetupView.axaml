@@ -249,27 +249,6 @@
                     Variant="Outline" />
             </StackPanel>
 
-
-
-            <!--  Step 4: Upgrade to Pro (Classic only)  -->
-            <StackPanel
-                x:Name="PART_Step4"
-                VerticalAlignment="Center"
-                IsVisible="False"
-                Spacing="12">
-                <ui:PhTextBlock
-                    x:Name="PART_LblUpgradePro"
-                    HorizontalAlignment="Center"
-                    FontWeight="SemiBold" />
-
-                <windows:UpgradeToProControl
-                    x:Name="PART_UpgradePro"
-                    Campaign="from_quick_setup"
-                    CtaCornerRadius="{DynamicResource ControlCornerRadius}"
-                    IsDividerVisible="False"
-                    PromptRestartAfterImport="False" />
-            </StackPanel>
-
         </Panel>
     </StackPanel>
 

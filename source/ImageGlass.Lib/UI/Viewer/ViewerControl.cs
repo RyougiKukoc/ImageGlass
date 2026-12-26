@@ -764,6 +764,7 @@ public partial class ViewerControl : PhControl
     {
         lock (_lock)
         {
+            _pendingView = null;
             _pinchTarget = null;
             CancelPreview();
             StopAnimator();
@@ -809,6 +810,7 @@ public partial class ViewerControl : PhControl
 
         lock (_lock)
         {
+            var anchor = options?.KeepSameSizeView == true && inputPhoto is not null ? CaptureView() : null;
             // save pan position for LockZoom before unloading
             _lockZoomSavedSrcPoint = ZoomMode == ZoomMode.LockZoom ? _logicalSrcPoint : null;
 
@@ -817,6 +819,7 @@ public partial class ViewerControl : PhControl
 
             // unload current photo resources
             UnloadPhoto();
+            _pendingView = anchor;
 
             if (inputPhoto is null)
             {
@@ -967,7 +970,7 @@ public partial class ViewerControl : PhControl
         if (!ShouldLoadFullResolution) e.Photo.CancelLoading();
 
         // 1. skip the preview if it's not enable or in zoom lock mode
-        if (!EnableImagePreview || ZoomMode == ZoomMode.LockZoom)
+        if (!EnableImagePreview || ZoomMode == ZoomMode.LockZoom || (_pendingView is not null && ShouldLoadFullResolution))
         {
             PhotoTrace.Mark("viewer:preview-skip", e.Photo.FilePath,
                 $"enablePreview={EnableImagePreview}, zoomMode={ZoomMode}");
@@ -1253,8 +1256,9 @@ public partial class ViewerControl : PhControl
                     }
 
 
-                    // 5.3 if user zoomed and panned the preview
-                    if (_isPreviewing
+                    // Match only the final, oriented frame. A thumbnail must never become the anchor.
+                    var restored = TryRestoreView();
+                    if (!restored && _isPreviewing
                         && _zooming.IsManual
                         && ZoomMode != ZoomMode.LockZoom)
                     {
@@ -1289,7 +1293,7 @@ public partial class ViewerControl : PhControl
 
                         Refresh(false);
                     }
-                    else
+                    else if (!restored)
                     {
                         _isPreviewing.SetFalse();
 
@@ -1338,6 +1342,7 @@ public partial class ViewerControl : PhControl
             // no draw is coming, release any waiter
             lock (_lock)
             {
+                if (ReferenceEquals(Photo, e.Photo) && !userCancelled) _pendingView = null;
                 _firstDrawTcs?.TrySetResult();
             }
 

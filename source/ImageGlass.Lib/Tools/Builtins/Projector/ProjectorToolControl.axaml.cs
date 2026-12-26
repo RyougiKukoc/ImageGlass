@@ -220,13 +220,7 @@ public partial class ProjectorToolControl : PhControl, IToolControl
     {
         if (_manager is null) return;
 
-        // Classic opens one projector, so a second one leads to the upgrade
-        if (_manager.IsLimitedByLicense)
-        {
-            var licenseWindow = new ManageLicenseWindow();
-            _ = await licenseWindow.ShowAsync(App.MainWindow);
-            return;
-        }
+        if (_manager.IsLimitedByLicense) return;
 
         _ = await _manager.AddProjectorAsync();
     }
@@ -342,10 +336,8 @@ public partial class ProjectorToolControl : PhControl, IToolControl
             }
 
 
-            // 3. following the main viewer and its cursor are Pro features; Classic still gets the add button, which explains its limit of one
+            PART_BtnAdd.IsEnabled = !_manager.IsLimitedByLicense;
             var isPro = Core.IsProEnabled;
-            PART_SyncProBadge.IsVisible = !isPro;
-            PART_PointerProBadge.IsVisible = !isPro;
             PART_ChkSync.IsEnabled = isPro;
             PART_ChkPointer.IsEnabled = isPro;
 

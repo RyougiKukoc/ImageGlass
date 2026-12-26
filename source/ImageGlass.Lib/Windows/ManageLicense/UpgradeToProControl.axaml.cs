@@ -103,9 +103,6 @@ public partial class UpgradeToProControl : PhControl
 
         Localize();
 
-        PART_BtnViewFeatures.Click += (_, _) => OpenUrl("https://imageglass.org/pro");
-        PART_BtnBuyOnline.Click += (_, _) => OpenUrl("https://imageglass.org/pricing");
-        PART_BtnRetrieveEmail.Click += (_, _) => OpenUrl("https://imageglass.org/pro/retrieve");
         PART_BtnImportLicense.Click += async (_, _) => await ImportAndShowResultAsync();
     }
 
@@ -148,9 +145,7 @@ public partial class UpgradeToProControl : PhControl
         if (topLevel is null) return null;
 
         var owner = topLevel as PhWindow;
-        var title = Core.Lang[Core.IsProEnabled
-            ? LangId.Menu_MnuManageLicense
-            : LangId.Menu_MnuUpgradeLicense];
+        var title = Core.Lang[LangId.Menu_MnuManageLicense];
 
         var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
@@ -249,11 +244,6 @@ public partial class UpgradeToProControl : PhControl
     {
         var lang = CurrentLang;
 
-        PART_LblDescription.Text = lang[LangId.Menu_MnuUpgradeLicense_Description];
-        PART_BtnViewFeatures.Text = lang[LangId.Menu_MnuUpgradeLicense_ViewFeatures];
-        PART_LblBuyOnline.Text = lang[LangId.Menu_MnuUpgradeLicense_BuyOnline];
-        PART_LblRetrieveEmail.Text = lang[LangId.Menu_MnuUpgradeLicense_RetrieveFromEmail];
-
         // an imported license names itself on the button, so it must survive a language switch
         PART_LblImportLicense.Text = _importedLicenseId
             ?? lang[LangId.Menu_MnuUpgradeLicense_ImportLicense];
@@ -265,7 +255,6 @@ public partial class UpgradeToProControl : PhControl
 
         PART_LblExpired.IsVisible = isExpired;
         PART_LblOutOfScope.IsVisible = !isExpired && outOfScopeLic is not null;
-        PART_LblDescription.IsVisible = !isExpired && outOfScopeLic is null;
 
         if (expiredLic is not null)
         {

@@ -223,12 +223,11 @@ public partial class MouseSettingsView : SettingsPageView
 
 
     /// <summary>
-    /// Rebuilds the click rows: each event shows its label and Pro badge above its editor button.
+    /// Rebuilds the list of mouse click actions.
     /// </summary>
     private void RebuildClickTable()
     {
         PART_ClickTable.Children.Clear();
-        var isProGated = Config.IsConfigProGated(ConfigId.MouseClickActions);
 
         foreach (var evt in Enum.GetValues<MouseClickEvent>())
         {
@@ -238,7 +237,6 @@ public partial class MouseSettingsView : SettingsPageView
                 Text = EnumLabel(nameof(MouseClickEvent), evt),
                 VerticalAlignment = VerticalAlignment.Center,
             });
-            header.Children.Add(new PhProBadge { IsVisible = isProGated });
 
             var row = new StackPanel { Spacing = 5 };
             row.Children.Add(header);

@@ -14,26 +14,6 @@
     <uiw:ModalWindow.ModalExtraContent>
         <StackPanel Spacing="18">
 
-            <!--  Pro ad card  -->
-            <ui:PhAmbientCard
-                x:Name="PART_ProAdCard"
-                Padding="14"
-                CornerRadius="{DynamicResource OverlayCornerRadius}"
-                IsVisible="False">
-                <StackPanel Spacing="8">
-                    <ui:PhButton
-                        x:Name="PART_BtnUpgradePro"
-                        HorizontalAlignment="Stretch"
-                        FontWeight="SemiBold"
-                        Variant="Accent" />
-                    <ui:PhButton
-                        x:Name="PART_BtnProStore"
-                        HorizontalAlignment="Stretch"
-                        IsVisible="False" />
-                </StackPanel>
-            </ui:PhAmbientCard>
-
-
             <StackPanel
                 x:Name="PART_ReleaseCard"
                 IsVisible="False"

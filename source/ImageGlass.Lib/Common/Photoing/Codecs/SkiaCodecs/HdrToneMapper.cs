@@ -258,7 +258,7 @@ public static class HdrToneMapper
                 width, height, normScale, saturation, toneCurve.Value);
         }
 
-        // ── Step 5: convert linear sRGB float -> final sRGB Rgba8888 ──
+        // Retain precision until the final display pass.
         return ConvertToFinalSrgb(outputBmp);
     }
 
@@ -671,7 +671,7 @@ public static class HdrToneMapper
 
     /// <summary>
     /// Converts a linear sRGB <see cref="SKColorType.RgbaF32"/> bitmap to a final
-    /// sRGB <see cref="SKColorType.Rgba8888"/> image. Monitor profile is applied
+    /// sRGB <see cref="SKColorType.RgbaF16"/> image. Monitor profile is applied
     /// by the caller.
     /// </summary>
     private static SKImage? ConvertToFinalSrgb(SKBitmap linearBmp)
@@ -681,7 +681,7 @@ public static class HdrToneMapper
         if (linearImg is null) return null;
 
         var finalInfo = new SKImageInfo(linearBmp.Width, linearBmp.Height,
-            SKColorType.Rgba8888, SKAlphaType.Premul, SKColorSpace.CreateSrgb());
+            SKColorType.RgbaF16, SKAlphaType.Premul, SKColorSpace.CreateSrgb());
         using var finalBmp = new SKBitmap();
         var isAllocated = finalBmp.TryAllocPixels(finalInfo);
         if (!isAllocated) return null;

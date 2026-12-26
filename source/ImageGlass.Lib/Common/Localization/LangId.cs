@@ -681,6 +681,12 @@ public enum LangId
     Settings_CheckerboardSize,
 
     // Viewer > Panning
+    Settings_KeepSameSizeView,
+    Settings_DisplayDither,
+    DisplayDitherMode_Off,
+    DisplayDitherMode_Bayer8x8,
+    DisplayDitherMode_InterleavedGradient,
+    DisplayDitherMode_WhiteNoise,
     Settings_Panning,
     Settings_EnableFreePan,
     Settings_PanMargin,

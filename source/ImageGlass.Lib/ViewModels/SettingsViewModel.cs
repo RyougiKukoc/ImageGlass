@@ -129,6 +129,7 @@ public sealed class SettingsViewModel : PhReactive
             is ConfigId.EnableOnlyLoadRawPreview
             or ConfigId.EnableOnlyLoadNonRawPreview
             or ConfigId.EnableHdrToneMapping
+            or ConfigId.DisplayDither
             or ConfigId.EnableAlwaysApplyColorProfile
             or ConfigId.EnableVectorRenderer);
 

@@ -100,7 +100,6 @@ public partial class AboutWindow : DialogWindow
         PART_LblCopyright.Text = $"Copyright © 2010-{DateTime.UtcNow.Year} Dương Diệu Pháp";
         PART_LblCreditContent.Text = _creditContent;
 
-        SetupEditionChip();
         SetupHero();
 
         // PhButton.ApplyVariant clears Padding, so the link spacing cannot live in the markup
@@ -111,7 +110,6 @@ public partial class AboutWindow : DialogWindow
         PART_BtnGitHub.Click += (_, _) => OpenUrl("https://github.com/d2phap/ImageGlass");
         PART_BtnEula.Click += (_, _) => OpenUrl("https://imageglass.org/license");
         PART_BtnPrivacy.Click += (_, _) => OpenUrl("https://imageglass.org/privacy");
-        PART_BtnDonate.Click += (_, _) => OpenUrl("https://imageglass.org/donate");
 
         PART_BtnCheckForUpdate.Click += async (_, _) =>
         {
@@ -155,13 +153,7 @@ public partial class AboutWindow : DialogWindow
         PART_BtnGitHub.Text = "GitHub";
         PART_BtnEula.Text = Core.Lang[LangId._License];
         PART_BtnPrivacy.Text = Core.Lang[LangId._Privacy];
-        PART_BtnDonate.Text = "❤️ " + Core.Lang[LangId._Donate];
         PART_BtnCheckForUpdate.Text = Core.Lang[LangId._CheckForUpdate];
-
-        // the edition name is not translatable, but the tooltip says what clicking it does
-        ToolTip.SetTip(PART_BtnEdition, Core.Lang[Core.IsProEnabled
-            ? LangId.Menu_MnuManageLicense
-            : LangId.Menu_MnuUpgradeLicense]);
 
         UpdateVersionText();
     }
@@ -208,42 +200,6 @@ public partial class AboutWindow : DialogWindow
         _heroIntroTimer = null;
 
         PART_HeroStars?.Play();
-    }
-
-
-    /// <summary>
-    /// Fills in the edition chip: a filled accent pill for Pro, a plain one for Classic.
-    /// </summary>
-    private void SetupEditionChip()
-    {
-        var isPro = Core.IsProEnabled;
-
-        // "Classic" and "Pro" are edition names, not translatable copy
-        PART_BtnEdition.Text = isPro ? "Pro" : "Classic";
-        PART_BtnEdition.Variant = isPro ? PhButtonVariant.Accent : PhButtonVariant.Outline;
-
-        // applying the variant clears both, so the pill shape has to be restored after it
-        PART_BtnEdition.Padding = new Thickness(14, 2);
-        PART_BtnEdition.Cursor = new Cursor(StandardCursorType.Hand);
-
-        // the accent variant fills the background but leaves the text colour alone
-        if (isPro)
-        {
-            PART_BtnEdition[!PhButton.ForegroundProperty] = Resx.CreateBinding(ResxId.AccentButtonForeground);
-        }
-
-        // owned by this dialog, not the main window, so it stacks on top of the modal About
-        PART_BtnEdition.Click += async (_, _) =>
-        {
-            try
-            {
-                _ = await new ManageLicenseWindow().ShowAsync(this);
-            }
-            catch
-            {
-                // an async void handler must never reach the unhandled-error dialog
-            }
-        };
     }
 
 

@@ -348,13 +348,8 @@ public partial class AppAPIProvider
         if (string.IsNullOrWhiteSpace(ac?.Executable)) return null;
 
 
-        // route a blocked Pro feature to the upgrade prompt instead of running it (hotkey, toolbar
-        // and menu; startup-restore/IPC go through RunApiAsync)
-        if (FeatureManager.IsProBlocked(Lang.GetKey(ac.LangKey)))
-        {
-            _ = await RunApiAsync(API.IG_ManageLicense);
-            return null;
-        }
+        // Ignore unavailable actions without opening a sales dialog.
+        if (FeatureManager.IsProBlocked(Lang.GetKey(ac.LangKey))) return null;
 
 
         // 1. run the current action

@@ -1055,7 +1055,8 @@ public partial class AppAPIProvider
 
 
         var transition = CreateTransitionRequest__(step, isSlideshowAdvance);
-        _ = App.MainWindow.PART_MainView.ViewPhotoAsync(photo, transition: transition);
+        _ = App.MainWindow.PART_MainView.ViewPhotoAsync(photo, transition: transition,
+            keepSameSizeView: !isSlideshowAdvance && Core.Config.KeepSameSizeView);
 
         // reset slideshow interval on manual navigation
         if (!isSlideshowAdvance) ResetSlideshowInterval__();

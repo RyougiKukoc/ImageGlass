@@ -65,9 +65,6 @@ public partial class UpdateWindow : ModalWindow
         PART_BtnTitle.Click += (_, _) => OpenChangeLog();
         PART_BtnChangelog.Click += (_, _) => OpenChangeLog();
         PART_BtnSkipVersion.Click += (_, _) => SkipVersion();
-
-        PART_BtnUpgradePro.Click += (_, _) => OpenUrl(UpdateConstants.ProPricingUrl);
-        PART_BtnProStore.Click += (_, _) => OpenUrl(UpdateConstants.MsStoreProductUrl);
     }
 
 
@@ -80,9 +77,6 @@ public partial class UpdateWindow : ModalWindow
 
         PART_BtnSkipVersion.Text = Core.Lang[LangId.Menu_MnuCheckForUpdate_SkipVersion];
         PART_BtnChangelog.Text = Core.Lang[LangId.QuickSetup_SeeWhatNew];
-
-        PART_BtnUpgradePro.Text = Core.Lang[LangId.Menu_MnuUpgradeLicense];
-        PART_BtnProStore.Text = Core.Lang[LangId.Menu_MnuCheckForUpdate_ProFromStore];
     }
 
 
@@ -178,18 +172,6 @@ public partial class UpdateWindow : ModalWindow
 
 
     /// <summary>
-    /// Shows the Pro ad card, unless Pro is already on or the Store build already grants it.
-    /// </summary>
-    private void ShowProPitch()
-    {
-        PART_ProAdCard.IsVisible = !Core.IsProEnabled && !IsMsStoreBuild;
-
-        // the Store route only exists on Windows, and only for a build that is not already from it
-        PART_BtnProStore.IsVisible = PART_ProAdCard.IsVisible && BHelper.OS == OSType.Windows;
-    }
-
-
-    /// <summary>
     /// Fills and shows the latest-release card: title, version, published date, and release notes.
     /// </summary>
     private void ShowReleaseCard(UpdateReleaseInfo release)
@@ -209,7 +191,6 @@ public partial class UpdateWindow : ModalWindow
         PART_NotesSeparator.IsVisible = hasNotes;
         PART_NotesScroller.IsVisible = hasNotes;
 
-        ShowProPitch();
         PART_ReleaseCard.IsVisible = true;
     }
 

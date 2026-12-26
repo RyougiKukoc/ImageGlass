@@ -47,16 +47,6 @@
                 </StackPanel>
             </Panel>
 
-            <!--  edition chip; text, variant, padding and cursor are set in code, see SetupEditionChip  -->
-            <ui:PhButton
-                x:Name="PART_BtnEdition"
-                MinWidth="0"
-                Margin="0,10,0,0"
-                HorizontalAlignment="Center"
-                CornerRadius="20"
-                FontSize="{x:Static types:Const.FONT_SIZE_SMALL}"
-                FontWeight="SemiBold" />
-
             <!--  version info  -->
             <SelectableTextBlock
                 x:Name="PART_LblVersion"
@@ -138,11 +128,6 @@
     <!--  footer-left actions  -->
     <uiw:DialogWindow.DialogFooterLeftContent>
         <StackPanel Orientation="Horizontal" Spacing="8">
-            <ui:PhButton
-                x:Name="PART_BtnDonate"
-                MinWidth="80"
-                HorizontalContentAlignment="Center"
-                VerticalContentAlignment="Center" />
             <ui:PhButton
                 x:Name="PART_BtnCheckForUpdate"
                 MinWidth="80"

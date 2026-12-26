@@ -21,6 +21,14 @@ using System;
 namespace ImageGlass.UI.Viewer;
 
 
+public enum DisplayDitherMode
+{
+    Off,
+    Bayer8x8,
+    InterleavedGradient,
+    WhiteNoise,
+}
+
 public enum PhotoSource
 {
     None,

@@ -131,14 +131,12 @@ public abstract class SettingsPageView : PhControl
 
 
     /// <summary>
-    /// Pro-gates a setting: when Pro is not active, reveals the ✦ Pro badge (a <see cref="PhProBadge"/>
-    /// sibling, which carries its own hover + tooltip) and disables the given input controls.
+    /// Unavailable options are read-only.
     /// </summary>
     protected void ProGate(ConfigId id, Control? badge, params Control?[] inputs)
     {
         if (!Config.IsConfigProGated(id)) return;
 
-        if (badge is not null) badge.IsVisible = true;
 
         foreach (var input in inputs)
         {

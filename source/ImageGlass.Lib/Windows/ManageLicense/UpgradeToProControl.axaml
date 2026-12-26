@@ -13,13 +13,6 @@
     <!--  All text is localized in code so a host can preview another language pack  -->
 
     <StackPanel Orientation="Vertical">
-        <ui:PhTextBlock
-            x:Name="PART_LblDescription"
-            MaxWidth="420"
-            HorizontalAlignment="Center"
-            TextAlignment="Center"
-            TextWrapping="Wrap" />
-
         <!--  shown instead when a valid license does not cover this app version  -->
         <ui:PhTextBlock
             x:Name="PART_LblOutOfScope"
@@ -38,14 +31,6 @@
             TextAlignment="Center"
             TextWrapping="Wrap" />
 
-        <!--  link to the feature comparison on the website  -->
-        <ui:PhButton
-            x:Name="PART_BtnViewFeatures"
-            Margin="0,8,0,0"
-            HorizontalAlignment="Center"
-            Variant="Link" />
-
-
         <!--  shown by default; a host embedding the control can drop it  -->
         <Border
             x:Name="PART_Divider"
@@ -63,31 +48,11 @@
             CornerRadius="{CompiledBinding #Root.CtaCornerRadius}">
             <StackPanel HorizontalAlignment="Center" Spacing="8">
                 <ui:PhButton
-                    x:Name="PART_BtnBuyOnline"
-                    Width="300"
-                    HorizontalContentAlignment="Stretch"
-                    Variant="Accent">
-                    <ui:PhTextBlock
-                        x:Name="PART_LblBuyOnline"
-                        Foreground="{DynamicResource AccentButtonForeground}"
-                        TextAlignment="Center"
-                        TextTrimming="CharacterEllipsis" />
-                </ui:PhButton>
-                <ui:PhButton
                     x:Name="PART_BtnImportLicense"
                     Width="300"
                     HorizontalContentAlignment="Stretch">
                     <ui:PhTextBlock
                         x:Name="PART_LblImportLicense"
-                        TextAlignment="Center"
-                        TextTrimming="CharacterEllipsis" />
-                </ui:PhButton>
-                <ui:PhButton
-                    x:Name="PART_BtnRetrieveEmail"
-                    Width="300"
-                    HorizontalContentAlignment="Stretch">
-                    <ui:PhTextBlock
-                        x:Name="PART_LblRetrieveEmail"
                         TextAlignment="Center"
                         TextTrimming="CharacterEllipsis" />
                 </ui:PhButton>

@@ -98,7 +98,7 @@ public sealed class MagickCodecAdapter : PhDisposable, ICodec
 
         // tag what the decode converted to, so the viewer never converts the same pixels twice
         var image = SkiaCodec.FromMagick(output.SingleFrame, MagickCodec.GetDecodedColorSpace(output, metadata),
-            metadata.IsHdr, out var decodeScale);
+            metadata.IsHdr, out var decodeScale, preserveDepth: metadata.BitsPerChannel > 8);
 
         return new CodecDecodeResult
         {

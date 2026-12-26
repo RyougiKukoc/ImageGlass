@@ -326,6 +326,19 @@ public partial class Config : PhReactive
         set => Set(ConfigId.EnableAlwaysApplyColorProfile, value);
     }
 
+    public bool KeepSameSizeView
+    {
+        get => Get(ConfigId.KeepSameSizeView, true);
+        set => Set(ConfigId.KeepSameSizeView, value);
+    }
+
+    [JsonConverter(typeof(JsonStringEnumSafeConverter<DisplayDitherMode>))]
+    public DisplayDitherMode DisplayDither
+    {
+        get => Get(ConfigId.DisplayDither, DisplayDitherMode.Off);
+        set => Set(ConfigId.DisplayDither, value);
+    }
+
     /// <summary>
     /// Gets, sets the value indicates whether to show or hide the navigation buttons on viewer.
     /// </summary>

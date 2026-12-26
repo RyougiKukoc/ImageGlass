@@ -30,6 +30,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -267,6 +268,15 @@ public static partial class SkiaCodec
             decodeInfo = requestedInfo;
         }
 
+        // Some codecs (notably 16-bit PNG) advertise an 8-bit default output even
+        // for a deep source. Request a high precision buffer before sampling it.
+        // Try integer first, then float for codecs that only implement F16.
+        if (meta.BitsPerChannel > 8 && GetBitsPerChannel(decodeInfo.ColorType) <= 8)
+        {
+            var high = decodeInfo.WithColorType(SKColorType.Rgba16161616);
+            if (FitsInPixelBuffer(high)) decodeInfo = high;
+        }
+
         result.DecodeScale = decodeScale;
         result.Size = new Size(decodeInfo.Width, decodeInfo.Height);
 
@@ -274,7 +284,14 @@ public static partial class SkiaCodec
         var frameIndex = Math.Min(0, options.FrameIndex);
         var codecOption = new SKCodecOptions(frameIndex);
 
-        if (codec.GetPixels(decodeInfo, bmpFrame.GetPixels(), codecOption) == SKCodecResult.Success)
+        var status = codec.GetPixels(decodeInfo, bmpFrame.GetPixels(), codecOption);
+        if (status == SKCodecResult.InvalidConversion && decodeInfo.ColorType == SKColorType.Rgba16161616)
+        {
+            decodeInfo = decodeInfo.WithColorType(SKColorType.RgbaF16);
+            if (!bmpFrame.TryAllocPixels(decodeInfo)) return result;
+            status = codec.GetPixels(decodeInfo, bmpFrame.GetPixels(), codecOption);
+        }
+        if (status == SKCodecResult.Success)
         {
             // piex reports no origin for most RAW containers, so fall back to the one the metadata Ping read
             var origin = codec.EncodedOrigin is SKEncodedOrigin.TopLeft or SKEncodedOrigin.Default
@@ -609,15 +626,15 @@ public static partial class SkiaCodec
     /// <summary>
     /// Derives bits per channel from a SkiaSharp color type.
     /// </summary>
-    private static int GetBitsPerChannel(SKColorType colorType) => colorType switch
+    internal static int GetBitsPerChannel(SKColorType colorType) => colorType switch
     {
         SKColorType.Rgba8888 or SKColorType.Bgra8888
-            or SKColorType.Rgb888x or SKColorType.Gray8
-            or SKColorType.Bgr101010xXR => 8,
-        SKColorType.Rgba1010102 or SKColorType.Bgra1010102
-            or SKColorType.Rgb101010x or SKColorType.Bgr101010x => 10,
-        SKColorType.Rgba16161616
-            or SKColorType.RgbaF16 or SKColorType.RgbaF16Clamped => 16,
+            or SKColorType.Rgb888x or SKColorType.Gray8 or SKColorType.Srgba8888 => 8,
+        SKColorType.Rgba1010102 or SKColorType.Bgra1010102 or SKColorType.Rgba10x6
+            or SKColorType.Rgb101010x or SKColorType.Bgr101010x or SKColorType.Bgr101010xXR
+            or SKColorType.Bgra10101010XR => 10,
+        SKColorType.Rgba16161616 or SKColorType.RgbF16F16F16x or SKColorType.R16Unorm
+            or SKColorType.RgbaF16 or SKColorType.RgbaF16Clamped or SKColorType.RF16 => 16,
         SKColorType.RgbaF32 => 32,
         _ => 8,
     };
@@ -1391,7 +1408,7 @@ public static partial class SkiaCodec
     /// <see cref="SKImage"/> can exceed it regardless of how the pixels are supplied.
     /// </summary>
     public static unsafe SKImage? FromMagick(MagickImage? imgM, SKColorSpace? srcColorSpace,
-        bool isHdr, out double decodeScale)
+        bool isHdr, out double decodeScale, bool preserveDepth = false)
     {
         decodeScale = 1;
         if (imgM is null) return null;
@@ -1405,7 +1422,8 @@ public static partial class SkiaCodec
 
         // prepare image info
         var alphaType = imgM.HasAlpha ? SKAlphaType.Unpremul : SKAlphaType.Opaque;
-        var colorType = isHdr ? SKColorType.RgbaF32 : SKColorType.Rgba8888;
+        var colorType = isHdr ? SKColorType.RgbaF32
+            : preserveDepth ? SKColorType.Rgba16161616 : SKColorType.Rgba8888;
 
         // shrink to fit before converting; callers hand over images they are about to discard
         var srcWidth = imgM.Width;
@@ -1434,6 +1452,14 @@ public static partial class SkiaCodec
             if (hdrBuffer is null) return null;
 
             nativeBuffer = hdrBuffer;
+        }
+        else if (preserveDepth)
+        {
+            var words = pixels.ToShortArray(PixelMapping.RGBA);
+            if (words is null) return null;
+            var bytes = MemoryMarshal.AsBytes(words.AsSpan());
+            nativeBuffer = new NativeMemoryArray<byte>(bytes.Length, skipZeroClear: true, addMemoryPressure: true);
+            bytes.CopyTo(nativeBuffer.AsSpan());
         }
         else
         {

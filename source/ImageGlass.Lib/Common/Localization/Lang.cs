@@ -1123,6 +1123,12 @@ public class Lang
         new(LangId.Settings_CheckerboardSize, "Checkerboard cell size: {0}"),
 
         // Viewer > Panning
+        new(LangId.Settings_KeepSameSizeView, "Keep zoom and center when stepping between images of the same size"),
+        new(LangId.Settings_DisplayDither, "Dithering when reducing display bit depth"),
+        new(LangId.DisplayDitherMode_Off, "Off"),
+        new(LangId.DisplayDitherMode_Bayer8x8, "Ordered (Bayer 8 × 8)"),
+        new(LangId.DisplayDitherMode_InterleavedGradient, "Interleaved gradient noise (IGN)"),
+        new(LangId.DisplayDitherMode_WhiteNoise, "White noise"),
         new(LangId.Settings_Panning, "Panning"),
         new(LangId.Settings_EnableFreePan, "Enable free panning"),
         new(LangId.Settings_PanMargin, "Panning margin: {0}"),

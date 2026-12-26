@@ -71,6 +71,7 @@ public class PhotoLoadingOptions
 {
     public bool UseCache { get; set; } = true;
     public bool ResetZoom { get; set; } = true;
+    public bool KeepSameSizeView { get; set; }
     public ColorChannels Channels { get; set; } = ColorChannels.RGBA;
 
     /// <summary>

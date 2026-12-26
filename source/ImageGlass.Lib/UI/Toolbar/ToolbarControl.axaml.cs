@@ -810,10 +810,7 @@ public partial class ToolbarControl : PhControl
             = PART_MnuViewLastFrame.IsEnabled
             = hasMultiFrames;
 
-        // Pro licensing: one item per state; an expired license is managed, not pitched
-        var isManagingLicense = Core.IsProEnabled || Core.ExpiredLicense is not null;
-        PART_MnuUpgradeLicense.IsVisible = !isManagingLicense;
-        PART_MnuManageLicense.IsVisible = isManagingLicense;
+        PART_MnuManageLicense.IsVisible = Core.IsProEnabled || Core.ExpiredLicense is not null;
 
         RefreshPendingUpdateState();
     }

@@ -21,6 +21,8 @@ using Avalonia.Media;
 using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
 using Avalonia.Threading;
+using ImageGlass.Common;
+using ImageGlass.Common.Loggers;
 using ImageGlass.Common.Extensions;
 using ImageGlass.Common.Photoing;
 using ImageGlass.Common.Types;
@@ -89,6 +91,9 @@ public partial class PhotoRenderer : ICustomDrawOperation
     private readonly ViewerControl _viewer;
     private readonly float _dpi;
     private readonly SKRect _drawingArea;
+    private readonly DisplayDitherMode _dither;
+    private readonly int _sourceBits;
+    private int? _outputBits;
 
     // a mirror draws the photo of _viewer through the viewport of another viewer
     private readonly bool _isMirror;
@@ -114,6 +119,8 @@ public partial class PhotoRenderer : ICustomDrawOperation
 
         lock (_lock)
         {
+            _dither = Core.Config.DisplayDither;
+            _sourceBits = viewer.Photo?.Metadata.BitsPerChannel ?? 0;
             _bounds = viewer.Bounds;
             _onDrawFirstTime = processFirstDrawFn;
 
@@ -151,6 +158,8 @@ public partial class PhotoRenderer : ICustomDrawOperation
         // drawn under the source lock: the source frees its images under it
         _lock = source._lock;
         _viewer = source;
+        _dither = Core.Config.DisplayDither;
+        _sourceBits = source.Photo?.Metadata.BitsPerChannel ?? 0;
         _isMirror = true;
         _mirror = mirror;
         _onDrawFirstTime = null;
@@ -270,6 +279,23 @@ public partial class PhotoRenderer : ICustomDrawOperation
     #region Private Methods
 
 
+    private void DrawRaster(SKCanvas canvas, SKImage image, SKRect source, SKRect dest)
+    {
+        if (_dither != DisplayDitherMode.Off && _sourceBits > 8)
+        {
+            var bits = _outputBits ??= DisplayDithering.OutputBits(canvas);
+            var applied = DisplayDithering.TryDraw(canvas, image, source, dest, _samplingOptions,
+                _dither, _sourceBits, bits);
+            if (_isFirstDraw && PhotoTrace.Enabled)
+                PhotoTrace.Mark("render:dither", _viewer.Photo?.FilePath,
+                    $"{_dither} {_sourceBits}->{bits} {image.ColorType} applied={applied}");
+            if (applied) return;
+        }
+
+        canvas.DrawImage(image, source, dest, _samplingOptions);
+    }
+
+
     /// <summary>
     /// Draws the photo in viewer coordinates; the caller holds <see cref="_lock"/>.
     /// </summary>
@@ -319,7 +345,7 @@ public partial class PhotoRenderer : ICustomDrawOperation
 
                 // draw the full image for first frame
                 canvas.Save();
-                canvas.DrawImage(imageRender, _srcRect, _destRect, _samplingOptions);
+                DrawRaster(canvas, imageRender, _srcRect, _destRect);
                 canvas.Restore();
 
 
@@ -343,7 +369,7 @@ public partial class PhotoRenderer : ICustomDrawOperation
                 if (imageRender is null || imageRender.IsDisposed()) return;
 
                 canvas.Save();
-                canvas.DrawImage(imageRender, _srcRect, _destRect, _samplingOptions);
+                DrawRaster(canvas, imageRender, _srcRect, _destRect);
                 canvas.Restore();
             }
         }
@@ -501,7 +527,7 @@ public partial class PhotoRenderer : ICustomDrawOperation
             _srcRect.Top * proxyScaleY,
             _srcRect.Right * proxyScaleX,
             _srcRect.Bottom * proxyScaleY);
-        canvas.DrawImage(proxy, proxySrc, _destRect, _samplingOptions);
+        DrawRaster(canvas, proxy, proxySrc, _destRect);
 
         for (var ty = tileStartY; ty < tileEndY; ty++)
         {
@@ -539,7 +565,7 @@ public partial class PhotoRenderer : ICustomDrawOperation
                     _destRect.Left + (clippedRight - _srcRect.Left) * scaleX,
                     _destRect.Top + (clippedBottom - _srcRect.Top) * scaleY);
 
-                canvas.DrawImage(imgTile, tileBitmapSrc, tileDest, _samplingOptions);
+                DrawRaster(canvas, imgTile, tileBitmapSrc, tileDest);
             }
         }
 

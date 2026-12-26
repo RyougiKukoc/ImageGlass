@@ -192,7 +192,8 @@ public sealed class PhotoFrameReader : PhDisposable
         }
 
         using var data = await MagickCodec.DecodeImageAsync(Metadata, options, null, null, token).ConfigureAwait(false);
-        return SkiaCodec.FromMagick(data.SingleFrame, MagickCodec.GetDecodedColorSpace(data, Metadata), Metadata.IsHdr);
+        return SkiaCodec.FromMagick(data.SingleFrame, MagickCodec.GetDecodedColorSpace(data, Metadata),
+            Metadata.IsHdr, out _, preserveDepth: Metadata.BitsPerChannel > 8);
     }
 
 

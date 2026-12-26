@@ -1026,7 +1026,7 @@ public partial class MainWindowView : PhControl
 
 
     public async Task ViewPhotoAsync(Photo? photo, bool useCache = true, bool scrollToThumbnail = true, bool resetZoom = true,
-        TransitionRequest? transition = null)
+        TransitionRequest? transition = null, bool keepSameSizeView = false)
     {
         // Sequential mode: close the navigation gate here, not inside the post below,
         // so the next key repeat already sees a load in flight
@@ -1065,6 +1065,7 @@ public partial class MainWindowView : PhControl
                 {
                     UseCache = useCache,
                     ResetZoom = resetZoom,
+                    KeepSameSizeView = keepSameSizeView,
                     Channels = Core.ColorChannels,
                     Transition = transition,
                 });

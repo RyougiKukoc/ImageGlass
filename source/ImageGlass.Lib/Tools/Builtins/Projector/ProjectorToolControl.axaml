@@ -78,13 +78,11 @@
                             <CheckBox x:Name="PART_ChkSync">
                                 <ui:PhTextBlock LangKey="Tool_Projector_ChkSyncView" />
                             </CheckBox>
-                            <ui:PhProBadge x:Name="PART_SyncProBadge" IsVisible="False" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <CheckBox x:Name="PART_ChkPointer">
                                 <ui:PhTextBlock LangKey="Tool_Projector_ChkShowPointer" />
                             </CheckBox>
-                            <ui:PhProBadge x:Name="PART_PointerProBadge" IsVisible="False" />
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>

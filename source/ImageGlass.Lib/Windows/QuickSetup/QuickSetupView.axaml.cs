@@ -70,8 +70,7 @@ public partial class QuickSetupView : PhControl
 
 
     /// <summary>
-    /// Gets the total number of steps (language + profile, plus the optional default-viewer and
-    /// upgrade-to-Pro steps).
+    /// Gets the number of setup steps available on this platform.
     /// </summary>
     public int StepCount => _stepPanels.Count;
 
@@ -124,10 +123,6 @@ public partial class QuickSetupView : PhControl
         // the applications-menu step is the AppImage counterpart of the default-viewer step
         if (CanRegisterAppMenuEntry) _stepPanels.Add(PART_StepAppMenu);
         else PART_StepAppMenu.IsVisible = false;
-
-        // step 4 pitches Pro, so there is nothing to show once it is active
-        if (!Core.IsProEnabled) _stepPanels.Add(PART_Step4);
-        else PART_Step4.IsVisible = false;
 
         BuildStepDots();
 
@@ -422,9 +417,6 @@ public partial class QuickSetupView : PhControl
         PART_LblAppMenuDesc.Text = lang[LangId.Settings_AppMenuEntry_Description];
         PART_LblAppMenuWarning.Text = lang[LangId.Settings_UnmanagedSettingReminder];
         PART_BtnRegisterAppMenu.Text = lang[LangId._Register];
-
-        PART_LblUpgradePro.Text = lang[LangId.Menu_MnuUpgradeLicense];
-        PART_UpgradePro.PreviewLang = lang;
 
         UpdateStepInfo();
     }
