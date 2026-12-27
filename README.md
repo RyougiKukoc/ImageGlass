@@ -1,168 +1,65 @@
-# KukocView · Windows 10 x64
+<p align="center">
+  <img src="source/__assets/__app/_themes/Kobe/logo.svg" width="84" height="84" alt="KukocView 图标">
+</p>
 
-本分支提供非官方便携版，支持在同尺寸图片之间保留缩放和画面中心，并可选择高色深图像的显示抖动算法。完整解压后运行 **KukocView.exe**。
+<h1 align="center">KukocView</h1>
 
-[下载便携版](https://github.com/RyougiKukoc/ImageGlass/releases) · [功能、源码及构建方法](KukocView.md) · [GPL v3](LICENSE)
+<p align="center">
+  面向 Windows 10 x64 的便携看图工具，适合逐张对比同一位置的细节。
+</p>
 
-<details>
-<summary>上游 ImageGlass 项目说明</summary>
+<p align="center">
+  <a href="https://github.com/RyougiKukoc/ImageGlass/releases/download/v10.1.0.1221-win10-x64.1/KukocView_10.1.0.1221_win-x64.zip"><strong>下载便携版 ZIP · 10.1.0.1221</strong></a>
+  · <a href="https://github.com/RyougiKukoc/ImageGlass/releases">所有版本</a>
+  · <a href="https://github.com/RyougiKukoc/ImageGlass/releases/download/v10.1.0.1221-win10-x64.1/SHA256SUMS.txt">SHA-256 校验值</a>
+</p>
 
-<div align="center">
+KukocView 是 [ImageGlass](https://github.com/d2phap/ImageGlass) 的非官方分支。切换同尺寸图片时，**缩放比例和画面中心保持不变**。查看高色深图片时，可以在 **Bayer、IGN 和白噪声** 三种抖动算法之间切换，比较渐变中的色带和颗粒感。
 
-# 🖼️ ImageGlass
+## 切换图片，继续看同一处细节
 
-### A Fast, Seamless Photo Viewer
+对比两张 3840 × 2160 的截图时，先把第一张放大到 300%，再把右上方的一行小字拖到窗口中央。切到下一张时，同一位置仍在窗口中央，缩放比例也保持在 300%。切回上一张也一样。
 
-ImageGlass is a fast, modern, open-source image viewer for Windows, macOS, and Linux. It pairs high-performance rendering with a smooth, immersive viewing experience and powerful tools for everyday users and designers alike, with seamless navigation across 90+ image formats, including `WEBP`, `JXL`, `SVG`, `HEIC`, `AVIF`, `HDR`, and raw images.
+**设置 → 查看器 → 移动 → 切换同尺寸图片时保持缩放比例和画面中心**，默认开启。
 
-Built enterprise-ready, ImageGlass Pro supports managed deployment through preset config files that work across every platform and package. IT teams can roll out a preconfigured app config, enforce admin-locked settings, and lock individual features on every managed device.
+- 普通窗口、最大化和全屏都支持，适合来回检查截图、连拍照片或不同参数的渲染结果。
+- 宽度和高度都相同时才保留视野。切到 1920 × 1080 的图片时，即使宽高比相同，也会按原有缩放规则显示。
+- 如果启用了「锁定缩放比例」，该模式优先。
 
-<br/>
+## 降低显示色深时，选择抖动算法
 
-[![Total downloads](https://img.shields.io/github/downloads/d2phap/imageglass/total?color=%23d60068&label=Total%20downloads&)](https://imageglass.org/pricing)
-[![Latest version downloads](https://img.shields.io/github/downloads/d2phap/imageglass/latest/total?color=%23e66700&label=Latest%20version&)](https://imageglass.org/pricing)
+高色深照片中的天空、阴影等平滑渐变，在降低色深时可能出现色带。可以在 **设置 → 查看器 → 外观 → 降低显示色深时的抖动算法** 中选择以下算法，或保留默认的「关闭」。
 
-[![Discord](https://img.shields.io/discord/818852544859209748?label=chat&logo=discord&color=%233097B8&style=social)](https://discord.gg/tWjbynH2X8)
-[![Twitter Follow](https://img.shields.io/twitter/follow/d2phap?style=social)](https://twitter.com/d2phap)
-[![Crowdin](https://d322cqt584bo4o.cloudfront.net/imageglass/localized.svg)](https://crowdin.com/project/imageglass)
+| 算法 | 同一块中灰的抖动纹理 | 纹理特点 |
+| --- | --- | --- |
+| 有序抖动（Bayer 8 × 8） | ![规则的棋盘格](.github/assets/kukocview/bayer.png) | 按 8 × 8 矩阵重复排列，图案规整 |
+| 交错梯度噪声（IGN） | ![交错排列的细纹](.github/assets/kukocview/ign.png) | 明暗像素交错分布，能看到细密的斜纹 |
+| 白噪声 | ![不规则分布的颗粒](.github/assets/kukocview/white-noise.png) | 颗粒分布不规则，局部可见颗粒聚集 |
 
-<br/>
+上图由本分支的渲染器生成。为便于比较纹理，示例放大到原尺寸的 3 倍，并增强了对比度。实际输出的两个灰阶仅相差一级（127 和 128）。
 
-[**🌐 Website**](https://imageglass.org) &nbsp;•&nbsp;
-[**📥 Pricing**](https://imageglass.org/pricing) &nbsp;•&nbsp;
-[**🧩 Plugins**](https://imageglass.org/plugins) &nbsp;•&nbsp;
-[**📐 Tools**](https://imageglass.org/tools) &nbsp;•&nbsp;
-[**📚 Docs**](https://imageglass.org/docs) &nbsp;•&nbsp;
-[**💬 Support**](https://imageglass.org/support)
+**抖动只影响显示，不改动原图。** 例如，如果解码器保留了 16 位 PNG 的高精度，显示到 8 位绘图表面时就会应用所选算法。8 位图片显示在同一表面上时会跳过抖动。
 
-<br/>
+算法支持每通道 8 位或 10 位的绘图表面，要求源图和解码后的像素精度都高于该表面的位深。即使显示器支持 10 位，应用实际使用的绘图表面也可能是 8 位。
 
-[![ImageGlass 10](https://github.com/user-attachments/assets/ca49c1be-4ab6-4714-b23b-8b094b5eda90)](https://imageglass.org/news/announcing-imageglass-10-1-6x-faster-photo-processing-new-printing-and-projector-tool-115)
+## 便携版与更新
 
-</div>
+1. 在 Windows 10 x64 1809（内部版本 17763）或更高版本上，将 ZIP 完整解压到可写目录。
+2. 运行 `KukocView.exe`。保留同目录的 `.igportable`，设置和缓存会保存在程序目录中。
+3. 从[本仓库的 Releases](https://github.com/RyougiKukoc/ImageGlass/releases) 获取更新。默认关闭上游自动更新检查，应用内的手动检查仍会查询上游版本。
 
-<br/>
+本分支使用独立的名称和图标，移除了购买和升级推广入口，保留上游的授权校验和功能限制。便携版采用 Native AOT 编译，无需另装 .NET 运行时。可执行文件未签名。
 
+## 从源码构建
 
-<table>
-<tr valign="top">
-<td width="25%" align="center"><a target="_blank" href="https://buy.stripe.com/dRmfZh2wJaCSaOB1h7fUQ09?client_reference_id=pro-individual__onetime__imageglass-10-0-6-906-66"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/pricing/pro-individual-dark.svg"/>
-  <img src=".github/assets/pricing/pro-individual.svg" width="100%" alt="Pro Individual: $14.90 one-time, 1 user or device, Pro license, Pro v10.x updates"/>
-</picture></a></td>
-<td width="25%" align="center"><a target="_blank" href="https://buy.stripe.com/6oU8wP5IVh1g4qdcZPfUQ0a?client_reference_id=pro-team__onetime__imageglass-10-0-6-906-66"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/pricing/pro-team-dark.svg"/>
-  <img src=".github/assets/pricing/pro-team.svg" width="100%" alt="Pro Team: $69 one-time, up to 3 users, Commercial Pro license, Pro v10.x updates"/>
-</picture></a></td>
-<td width="25%" align="center"><a target="_blank" href="https://imageglass.org/pricing"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/pricing/pro-business-dark.svg"/>
-  <img src=".github/assets/pricing/pro-business.svg" width="100%" alt="Pro Business: volume pricing by number of users, invoiced for 1–3 years, Commercial Pro license, all versions, priority support"/>
-</picture></a></td>
-<td width="25%" align="center"><a target="_blank" href="https://imageglass.org/download"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/pricing/classic-dark.svg"/>
-  <img src=".github/assets/pricing/classic.svg" width="100%" alt="Classic: free, unlimited users, GPLv3 license, all versions, community support"/>
-</picture></a></td>
-</tr>
-</table>
+检出 `win10-viewer` 分支，在仓库根目录用 PowerShell 7 运行[构建脚本](Build-Win10-x64.ps1)。发布版使用 .NET SDK 11.0.101 x64、Visual Studio 2022 Build Tools、MSVC v143 和 Windows SDK 10.0.26100.0。
 
-👉 Compare all plans and features at [imageglass.org/pricing](https://imageglass.org/pricing).
+```powershell
+pwsh -NoProfile -File .\Build-Win10-x64.ps1
+```
 
-<br/>
+使用本地代理时，在命令末尾加上 `-Proxy http://127.0.0.1:7890`。生成的 ZIP 位于 `source\__artifacts\bundle`。工具链版本、路径参数和发布标签见[构建说明](KukocView.md)。
 
+## 上游与许可
 
-> [!Caution]
-> ### Security Alert: Beware of Fake ImageGlass Downloads
-> Malicious campaigns are using AI tools to impersonate trusted software through fake GitHub profiles, forks, and Gists that spread malware. Download ImageGlass only from its official sources:
-> - Website: [**imageglass.org**](https://imageglass.org)
-> - GitHub: [**github.com/d2phap/ImageGlass**](https://github.com/d2phap/ImageGlass) and the [**github.com/ImageGlass**](https://github.com/ImageGlass)
->
-> Any other repo, fork, or Gist offering ImageGlass builds is not mine. Always check the URL before downloading.
-
-<br/>
-
-
-## Features
-Primarily a photo viewer, ImageGlass offers a wide array of features geared toward image viewing, along with some focused editing capabilities. Here are some of the key features:
-- Supports [90+ image formats](https://imageglass.org/docs/supported-formats) out of the box
-- Hardware-aware smart caching
-- Super-fast image browsing with Turbo mode
-- Slideshow with random interval and sound notification
-- Native SVG and SVGZ vector rendering
-- Animated GIF, WEBP, and SVG playback
-- Color management and basic HDR support
-- Different cursor-precise zoom modes with flexible image interpolations
-- Different window modes: Frameless, Window Fit, Full screen
-- Advanced printing with multiframes and layout support
-- Built-in Tools: Rotate, Flip, Crop, Resize, Color Picker, Frame Navigation, Lossless compression, Projector...
-- EXIF metadata viewing through the [ExifGlass tool](https://github.com/d2phap/ExifGlass)
-- Touch gestures for zoom and pan
-- Themes, layouts, and custom hotkeys
-- Custom action binding for toolbar, mouse...
-- [Plugins](https://imageglass.org/plugins) and [external tools](https://imageglass.org/tools) support via [ImageGlass.SDK](https://github.com/ImageGlass/SDK)
-- Managed deployment with [preset app config](https://imageglass.org/docs/app-configs), admin-locked settings, and feature lock, for all platforms and packages (Available for Pro only)
-- Windows: Follow sort order of Windows Explorer, Directory Opus and Tablacus
-- Windows: Custom file type icon pack (Not available for Store release)
-
-👉 Visit https://imageglass.org/docs/features to explore all features of ImageGlass.
-
-<br/>
-
-
-## Plugins & Tools (https://imageglass.org/plugins)
-Extend ImageGlass with codec plugins that open more image formats, and with tools that work alongside it.
-
-
-| Plugin | Description | Platforms |
-| :--- | :--- | :--- |
-| [JPEG XL Codec](https://github.com/mtp-lac/jxl-rs_ig) | A jxl-rs plugin for ImageGlass | Windows, macOS, Linux |
-| [TLG Codec](https://github.com/MIYAKOsuki/TLGCodec-for-ImageGlass) | A native TLG5/TLG6 image decoder plugin, enabling direct viewing of Kirikiri TLG images (`.tlg`, `.tlg5`, `.tlg6`) | Windows |
-| [AVIF Codec](https://github.com/aplefull/imageglass-avif-plugin) | Opens still and animated `.avif` files, using libavif, dav1d and libyuv | Windows, macOS, Linux |
-| [WIC Codec](https://github.com/d2phap/wic-imageglass-plugin) | Brings the Windows Imaging Component in as a native codec, including JPEG XR (`.jxr`, `.hdp`, `.wdp`) | Windows |
-| [APNG Codec](https://github.com/d2phap/apng-imageglass-plugin) | Plays animated `.apng` files | Windows, macOS, Linux |
-| [ITHMB Codec](https://github.com/B67687/Imageglass-Ithmb-Plugin) | Decodes `.ithmb` thumbnail files using [Ithmb-Codec](https://github.com/B67687/Ithmb-Codec) | Windows, macOS, Linux |
-
-
-| Tool | Description | Platforms |
-| :--- | :--- | :--- |
-| [ExifGlass](https://github.com/d2phap/ExifGlass) | Reads, edits the AI prompts, camera settings, location, and color profile in any photo | Windows, macOS, Linux |
-| [FewerPhotos](https://imageglass.org/fewerphotos) | Cleans up the photo folders you already have: duplicates, blurry shots, and sorting by date | Windows, macOS |
-
-👉 Browse the [plugins](https://imageglass.org/plugins) and [tools](https://imageglass.org/tools), or build your own with [ImageGlass.SDK](https://imageglass.org/docs/codec-plugins).
-
-<br/>
-
-
-## System Requirements
-- Windows 10/11 x64 or arm64, version 1809 (build 17763) or later
-- macOS 14+, Apple Silicon arm64
-- Linux Desktop X11 x64: Ubuntu 20.04+, Linux Mint 20+, Debian 11+, Fedora 30+, RHEL/Alma/Rocky 9+,...
-
-<br/>
-
-
-## Development
-The `develop` branch contains the latest commits, while the `prod` branch holds the final stable release.
-
-**Version 10**: Located in `source` folder
-- Visual Studio 2026 for Windows build
-- VS Code for macOS, Linux build
-- Run a task from VS Code to build, publish, or pack the app
-  + Note: for debug builds, copy the contents of `source/__assets/__app/` into the build output folder, beside the ImageGlass executable, before launching it.
-
-<br/>
-
-
-## Roadmap
-
-[![ImageGlass 2026 roadmap](.github/assets/ig_roadmap.svg)](https://github.com/d2phap/ImageGlass/discussions/2287)
-
-<br/>
-
-
-## This project needs your help!
-
-If you find ImageGlass useful and would like to support its ongoing development, please consider making a donation or purchase Pro edition. Your support — whether financial or simply sharing ImageGlass with others — means the world to me. Every bit helps keep the project alive for everyone.
-
-#### 👉 Explore the ways to support at [imageglass.org/donate](https://imageglass.org/donate).
-
-</details>
+本分支基于 Dương Diệu Pháp 及贡献者维护的 [ImageGlass 10.1.0.1221](https://github.com/d2phap/ImageGlass/tree/a16ab3cff1344c87c183ea4437375071706bb91d)，按 [GNU GPL v3](LICENSE) 发布。完整的上游项目介绍保存在 [README.upstream.md](README.upstream.md)。
