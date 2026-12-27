@@ -5,11 +5,12 @@
 <h1 align="center">KukocView</h1>
 
 <p align="center">
-  面向 Windows 10 x64 的便携看图工具，适合逐张对比同一位置的细节。
+  面向 Windows 10 x64 的看图工具，适合逐张对比同一位置的细节。
 </p>
 
 <p align="center">
-  <a href="https://github.com/RyougiKukoc/ImageGlass/releases/download/v10.1.0.1221-win10-x64.1/KukocView_10.1.0.1221_win-x64.zip"><strong>下载便携版 ZIP · 10.1.0.1221</strong></a>
+  <a href="https://github.com/RyougiKukoc/ImageGlass/releases/download/v10.1.0.1221-win10-x64.1/KukocView_10.1.0.1221_win-x64.msi"><strong>下载安装版 MSI</strong></a>
+  · <a href="https://github.com/RyougiKukoc/ImageGlass/releases/download/v10.1.0.1221-win10-x64.1/KukocView_10.1.0.1221_win-x64.zip"><strong>下载便携版 ZIP</strong></a>
   · <a href="https://github.com/RyougiKukoc/ImageGlass/releases">所有版本</a>
   · <a href="https://github.com/RyougiKukoc/ImageGlass/releases/download/v10.1.0.1221-win10-x64.1/SHA256SUMS.txt">SHA-256 校验值</a>
 </p>
@@ -42,13 +43,18 @@ KukocView 是 [ImageGlass](https://github.com/d2phap/ImageGlass) 的非官方分
 
 算法支持每通道 8 位或 10 位的绘图表面，要求源图和解码后的像素精度都高于该表面的位深。即使显示器支持 10 位，应用实际使用的绘图表面也可能是 8 位。
 
-## 便携版与更新
+## 选择安装版或便携版
 
-1. 在 Windows 10 x64 1809（内部版本 17763）或更高版本上，将 ZIP 完整解压到可写目录。
-2. 运行 `KukocView.exe`。保留同目录的 `.igportable`，设置和缓存会保存在程序目录中。
-3. 从[本仓库的 Releases](https://github.com/RyougiKukoc/ImageGlass/releases) 获取更新。默认关闭上游自动更新检查，应用内的手动检查仍会查询上游版本。
+10.1.0.1221 的两个版本使用相同的可执行文件，目标系统为 Windows 10 x64 1809（内部版本 17763）及以上。均采用 Native AOT 编译，无需另装 .NET 运行时。程序和安装包均未签名。
 
-本分支使用独立的名称和图标，移除了购买和升级推广入口，保留上游的授权校验和功能限制。便携版采用 Native AOT 编译，无需另装 .NET 运行时。可执行文件未签名。
+| 版本 | 启动方式 | 设置和缓存位置 |
+| --- | --- | --- |
+| **安装版 MSI** | 双击安装，仅为当前用户安装。从开始菜单启动，可选桌面快捷方式。 | `%LOCALAPPDATA%\KukocView` |
+| **便携版 ZIP** | 完整解压到可写目录，保留 `.igportable`，运行 `KukocView.exe`。 | 程序所在目录 |
+
+安装版默认安装到 `%LOCALAPPDATA%\Programs\KukocView`，不会更改默认图片查看器。可通过 Windows「设置 → 应用 → 应用和功能」卸载，个人设置和缓存会保留。两个版本的设置相互独立，请勿将便携版解压到安装目录。
+
+本分支使用独立的名称和图标，移除了购买和升级推广入口，保留上游的授权校验和功能限制。请从[本仓库的 Releases](https://github.com/RyougiKukoc/ImageGlass/releases) 获取更新。默认关闭上游自动更新检查，应用内的手动检查仍会查询上游版本。
 
 ## 从源码构建
 
@@ -58,7 +64,7 @@ KukocView 是 [ImageGlass](https://github.com/d2phap/ImageGlass) 的非官方分
 pwsh -NoProfile -File .\Build-Win10-x64.ps1
 ```
 
-使用本地代理时，在命令末尾加上 `-Proxy http://127.0.0.1:7890`。生成的 ZIP 位于 `source\__artifacts\bundle`。工具链版本、路径参数和发布标签见[构建说明](KukocView.md)。
+使用本地代理时，在命令末尾加上 `-Proxy http://127.0.0.1:7890`。生成的 ZIP 位于 `source\__artifacts\bundle`。如需 MSI，可用 [安装包脚本](Build-MSI-Win10-x64.ps1) 和 WiX 5.0.2 将同一份 ZIP 打包为安装版。工具链版本和操作步骤见[构建说明](KukocView.md)。
 
 ## 上游与许可
 

@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <?define SetupKey="Software\RyougiKukoc\KukocView\Setup" ?>
+  <?define Home="https://github.com/RyougiKukoc/ImageGlass" ?>
+
+  <!-- This upgrade family is reserved for the per-user KukocView x64 MSI. -->
+  <Package Name="KukocView" Manufacturer="RyougiKukoc" Language="2052" Codepage="936"
+           Version="$(var.Version)" Scope="perUser" InstallerVersion="500"
+           UpgradeCode="09C2D6FA-A1BE-41FC-BC2C-BF1B4F1C89E6" Compressed="yes">
+    <SummaryInformation Description="KukocView $(var.Version) (x64)" Codepage="936" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <!-- MSI compares only three fields. Check the revision within a matching version line. -->
+    <MajorUpgrade Schedule="afterInstallInitialize" AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="已安装较新版本的 KukocView。" />
+    <Property Id="DESKTOPSHORTCUT" Secure="yes" />
+    <Property Id="PREVIOUSREVISION">
+      <RegistrySearch Id="Revision" Root="HKCU" Key="$(var.SetupKey)" Type="raw"
+                      Name="Revision-$(var.VersionLine)" Bitness="always64" />
+    </Property>
+    <Property Id="WINBUILD">
+      <RegistrySearch Id="BuildNumber" Root="HKLM" Key="SOFTWARE\Microsoft\Windows NT\CurrentVersion"
+                      Name="CurrentBuildNumber" Type="raw" Bitness="always64" />
+    </Property>
+    <Launch Condition="Installed OR NOT ALLUSERS" Message="此安装包仅支持为当前用户安装。" />
+    <Launch Condition="Installed OR (VersionNT64 AND WINBUILD AND WINBUILD &gt;= 17763)"
+            Message="KukocView 需要 Windows 10 x64 1809 或更高版本。" />
+    <Launch Condition="Installed OR NOT PREVIOUSREVISION OR PREVIOUSREVISION &lt;= $(var.Revision)"
+            Message="已安装较新版本的 KukocView。" />
+
+    <Icon Id="KukocView.ico" SourceFile="$(var.Icon)" />
+    <Property Id="ARPPRODUCTICON" Value="KukocView.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="$(var.Home)/tree/win10-viewer" />
+    <Property Id="ARPURLUPDATEINFO" Value="$(var.Home)/releases" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <SetProperty Id="ARPINSTALLLOCATION" Value="[INSTALLFOLDER]" After="CostFinalize" Sequence="execute" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="UserPrograms" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="KukocView">
+          <Directory Id="Themes" Name="_themes" />
+          <Component Id="Installation" Guid="3DF86A09-CEC5-4709-AB4B-6ADE1DF85E2F">
+            <RegistryValue Root="HKCU" Key="$(var.SetupKey)" Name="Revision-$(var.VersionLine)"
+                           Type="string" Value="$(var.Revision)" KeyPath="yes" />
+            <RemoveFolder Id="CleanProgramsIfEmpty" Directory="UserPrograms" On="uninstall" />
+          </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartShortcut" Guid="69B26EDF-8E2B-4095-B4CD-8A5584C4CBC2">
+        <Shortcut Id="KukocViewMenu" Name="KukocView" Target="[INSTALLFOLDER]KukocView.exe" WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="$(var.SetupKey)" Name="StartMenu" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+    <StandardDirectory Id="DesktopFolder">
+      <Component Id="DesktopShortcut" Guid="44BF1E21-1499-4B03-B8CC-37E82EE5A52D"
+                 Condition='DESKTOPSHORTCUT = "1"'>
+        <Shortcut Id="KukocViewDesktop" Name="KukocView" Target="[INSTALLFOLDER]KukocView.exe" WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="$(var.SetupKey)" Name="Desktop" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+    <Feature Id="Viewer" Title="KukocView" Level="1" AllowAbsent="no">
+      <ComponentRef Id="Installation" />
+      <ComponentRef Id="StartShortcut" />
+      <ComponentRef Id="DesktopShortcut" />
+      <ComponentGroupRef Id="Payload" />
+    </Feature>
+
+    <WixVariable Id="WixUIBannerBmp" Value="$(var.Art)\banner.png" />
+    <WixVariable Id="WixUIDialogBmp" Value="$(var.Art)\dialog.png" />
+    <UIRef Id="WixUI_Common" />
+    <UI>
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Microsoft YaHei UI" Size="9" />
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Microsoft YaHei UI" Size="13" />
+      <TextStyle Id="WixUI_Font_Title" FaceName="Microsoft YaHei UI" Size="10" Bold="yes" />
+      <Property Id="DefaultUIFont" Value="WixUI_Font_Normal" />
+      <DialogRef Id="PrepareDlg" />
+      <DialogRef Id="ProgressDlg" />
+      <DialogRef Id="FatalError" />
+      <DialogRef Id="UserExit" />
+      <DialogRef Id="ResumeDlg" />
+      <DialogRef Id="ErrorDlg" />
+      <DialogRef Id="FilesInUse" />
+      <DialogRef Id="MsiRMFilesInUse" />
+      <DialogRef Id="CancelDlg" />
+      <DialogRef Id="WaitForCostingDlg" />
+      <DialogRef Id="OutOfDiskDlg" />
+      <DialogRef Id="OutOfRbDiskDlg" />
+      <DialogRef Id="DiskCostDlg" />
+      <DialogRef Id="ExitDialog" />
+      <DialogRef Id="MaintenanceWelcomeDlg" />
+      <DialogRef Id="MaintenanceTypeDlg" />
+      <DialogRef Id="VerifyReadyDlg" />
+      <Dialog Id="KukocViewSetup" Width="370" Height="270" Title="安装 KukocView">
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="370" Height="44"
+                 TabSkip="yes" Text="WixUI_Bmp_Banner" />
+        <Control Id="Title" Type="Text" X="15" Y="6" Width="290" Height="16" Transparent="yes"
+                 Text="{\WixUI_Font_Title}安装 KukocView" />
+        <Control Id="Version" Type="Text" X="15" Y="24" Width="290" Height="15" Transparent="yes"
+                 Text="版本 [ProductVersion]    /    Windows x64" />
+        <Control Id="TopLine" Type="Line" X="0" Y="44" Width="370" Height="0" />
+        <Control Id="Scope" Type="Text" X="18" Y="59" Width="335" Height="30"
+                 Text="仅为当前用户安装，并在开始菜单中添加 KukocView。安装程序不会更改默认图片查看器。" />
+        <Control Id="PathLabel" Type="Text" X="18" Y="99" Width="330" Height="15"
+                 Text="{\WixUI_Font_Title}安装位置" />
+        <Control Id="Path" Type="Text" X="18" Y="117" Width="334" Height="30" NoPrefix="yes"
+                 Text="[INSTALLFOLDER]" />
+        <Control Id="Desktop" Type="CheckBox" X="18" Y="151" Width="332" Height="17"
+                 Property="DESKTOPSHORTCUT" CheckBoxValue="1" Text="创建桌面快捷方式" />
+        <Control Id="Note" Type="Text" X="18" Y="185" Width="334" Height="36"
+                 Text="设置和缓存保存在当前用户的本地应用数据目录下。卸载时保留这些数据。程序附带 GPL v3 许可和第三方组件声明。" />
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
+        <Control Id="Install" Type="PushButton" X="230" Y="243" Width="60" Height="17"
+                 Text="安装(&amp;I)" Default="yes">
+          <Publish Event="EndDialog" Value="Return" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="300" Y="243" Width="56" Height="17"
+                 Text="!(loc.WixUICancel)" Cancel="yes">
+          <Publish Event="SpawnDialog" Value="CancelDlg" />
+        </Control>
+      </Dialog>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="EndDialog" Value="Return" Order="999" />
+      <Publish Dialog="MaintenanceWelcomeDlg" Control="Next" Event="NewDialog" Value="MaintenanceTypeDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="RepairButton" Event="NewDialog" Value="VerifyReadyDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="RemoveButton" Event="NewDialog" Value="VerifyReadyDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="Back" Event="NewDialog" Value="MaintenanceWelcomeDlg" />
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="MaintenanceTypeDlg"
+               Condition="Installed AND NOT PATCH" />
+    </UI>
+    <InstallUISequence>
+      <Show Dialog="KukocViewSetup" Before="ProgressDlg" Condition="NOT Installed AND NOT PATCH" />
+    </InstallUISequence>
+  </Package>
+</Wix>
