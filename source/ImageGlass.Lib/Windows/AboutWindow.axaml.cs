@@ -80,7 +80,7 @@ public partial class AboutWindow : DialogWindow
           https://github.com/d2phap/FileWatcherEx
           Copyright (c) 2018-2027 Dương Diệu Pháp
 
-        ◍ ImageGlass logo idea
+        ◍ Based on ImageGlass — original logo idea
           Nguyễn Quốc Tuấn
         """;
 
@@ -107,8 +107,8 @@ public partial class AboutWindow : DialogWindow
         foreach (var btn in linkButtons) btn.Padding = new Thickness(6, 2);
 
         PART_BtnWebsite.Click += (_, _) => OpenUrl("https://imageglass.org");
-        PART_BtnGitHub.Click += (_, _) => OpenUrl("https://github.com/d2phap/ImageGlass");
-        PART_BtnEula.Click += (_, _) => OpenUrl("https://imageglass.org/license");
+        PART_BtnGitHub.Click += (_, _) => OpenUrl("https://github.com/RyougiKukoc/ImageGlass/tree/win10-viewer");
+        PART_BtnEula.Click += (_, _) => OpenUrl("https://github.com/RyougiKukoc/ImageGlass/blob/win10-viewer/LICENSE");
         PART_BtnPrivacy.Click += (_, _) => OpenUrl("https://imageglass.org/privacy");
 
         PART_BtnCheckForUpdate.Click += async (_, _) =>

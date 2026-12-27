@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
@@ -44,7 +44,8 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>icon256.ico</ApplicationIcon>
     <AssemblyName>ImageGlass</AssemblyName>
-    <AssemblyTitle>ImageGlass $(Version)</AssemblyTitle>
+    <AssemblyName Condition="'$(KukocViewPortable)' == 'true'">KukocView</AssemblyName>
+    <AssemblyTitle>KukocView $(Version)</AssemblyTitle>
     <PublishAot>True</PublishAot>
     <AnalysisLevel>latest</AnalysisLevel>
     <EnforceCodeStyleInBuild>True</EnforceCodeStyleInBuild>

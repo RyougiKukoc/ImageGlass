@@ -1,3 +1,12 @@
+# KukocView · Windows 10 x64
+
+本分支提供非官方便携版，支持在同尺寸图片之间保留缩放和画面中心，并可选择高色深图像的显示抖动算法。完整解压后运行 **KukocView.exe**。
+
+[下载便携版](https://github.com/RyougiKukoc/ImageGlass/releases) · [功能、源码及构建方法](KukocView.md) · [GPL v3](LICENSE)
+
+<details>
+<summary>上游 ImageGlass 项目说明</summary>
+
 <div align="center">
 
 # 🖼️ ImageGlass
@@ -156,3 +165,4 @@ If you find ImageGlass useful and would like to support its ongoing development,
 
 #### 👉 Explore the ways to support at [imageglass.org/donate](https://imageglass.org/donate).
 
+</details>

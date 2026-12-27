@@ -9,8 +9,8 @@
     under a single top-level folder named after the archive so extracting cannot scatter files.
 
     The archive is PORTABLE by default: an empty ".igportable" marker file is written next to
-    ImageGlass.exe, which makes the app keep its settings (igconfig.json, _cache, _logs, _plugins,
-    ...) in its own folder instead of %LocalAppData%\ImageGlass. The whole folder can then be moved
+    KukocView.exe, which makes the app keep its settings (igconfig.json, _cache, _logs, _plugins,
+    ...) in its own folder instead of %LocalAppData%\KukocView. The whole folder can then be moved
     or carried on a removable drive without losing the settings. Pass -NoPortable to omit the
     marker, so the archive behaves like the MSIX/installer build and stores settings per-user.
 
@@ -19,7 +19,7 @@
     to %LocalAppData% behind the user's back. Do NOT ship the marker in the MSIX package: its
     payload folder is read-only, so every launch would fail.
 
-    Output: __artifacts/bundle/ImageGlass_<label>_win-<arch>.zip
+    Output: __artifacts/bundle/KukocView_<label>_win-<arch>.zip
 
 .PARAMETER Platform
     Target architecture: x64 (default) or arm64.
@@ -42,7 +42,7 @@
     RFC-3161 timestamp server. Default: http://timestamp.sectigo.com
 
 .PARAMETER NoPortable
-    Omit the .igportable marker; the archive then stores settings in %LocalAppData%\ImageGlass.
+    Omit the .igportable marker; the archive then stores settings in %LocalAppData%\KukocView.
 
 .PARAMETER SkipPublish
     Reuse the existing __artifacts/publish/win-<arch> output instead of re-publishing
@@ -172,7 +172,7 @@ $rid         = "win-$Platform"
 $msbuildPlat = if ($Platform -eq 'x64') { 'x64' } else { 'ARM64' }
 $publishDir  = Join-Path $WorkspaceDir "__artifacts\publish\$rid"
 $stagingDir  = Join-Path $DistDir "$rid-zip"
-$archiveName = "ImageGlass_${relLabel}_${rid}"
+$archiveName = "KukocView_${relLabel}_${rid}"
 # The staged folder name becomes the single top-level folder inside the archive, named after the
 # archive itself (matches the previous releases).
 $payloadDir  = Join-Path $stagingDir $archiveName
@@ -185,26 +185,26 @@ if ($script:doSign -and -not (Test-SigningCert)) {
 }
 $signtool = if ($script:doSign) { Find-SdkTool 'signtool.exe' } else { '' }
 
-Write-Host "==> Packing ImageGlass $igVersion as ZIP ($Platform)"
+Write-Host "==> Packing KukocView $igVersion as ZIP ($Platform)"
 Write-Host "    Portable    : $(if ($NoPortable) { 'no (no marker file)' } else { "yes ($PortableMarker)" })"
 Write-Host "    Signed      : $(if ($script:doSign) { 'yes (payload binaries)' } else { 'no' })"
 Write-Host "    Output      : $outZip"
 if ($script:doSign) { Write-Host "    signtool    : $signtool" }
 
 # --- 1. Publish a fresh self-contained AOT build -------------------------------
-if ($SkipPublish -and (Test-Path (Join-Path $publishDir 'ImageGlass.exe'))) {
+if ($SkipPublish -and (Test-Path (Join-Path $publishDir 'KukocView.exe'))) {
     Write-Host "    reusing publish output: $publishDir"
 }
 else {
     Write-Host "    publishing $rid (Release, AOT, self-contained)"
     if (Test-Path $publishDir) { Remove-Item $publishDir -Recurse -Force }
-    & dotnet publish $ProjectFile -c Release -r $rid -p:Platform=$msbuildPlat -o $publishDir
+    & dotnet publish $ProjectFile -c Release -r $rid -p:Platform=$msbuildPlat -p:KukocViewPortable=true -o $publishDir
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed for $rid (exit $LASTEXITCODE)." }
     # Bundle the shared app assets (themes, credits, etc.), mirroring the publish-win tasks.
     Copy-Item -Path (Join-Path $AppExtras '*') -Destination $publishDir -Recurse -Force
 }
-if (-not (Test-Path (Join-Path $publishDir 'ImageGlass.exe'))) {
-    throw "Publish did not produce ImageGlass.exe in $publishDir"
+if (-not (Test-Path (Join-Path $publishDir 'KukocView.exe'))) {
+    throw "Publish did not produce KukocView.exe in $publishDir"
 }
 
 # --- 2. Stage the payload ------------------------------------------------------

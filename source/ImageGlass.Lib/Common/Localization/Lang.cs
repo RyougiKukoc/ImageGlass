@@ -262,6 +262,15 @@ public class Lang
         }
 
 
+        // Rename the viewer in translated UI text before inserting file names and other user input.
+        // Keep references to the actual upstream license and Pro product.
+        if (value.Contains("ImageGlass", StringComparison.Ordinal)
+            && !key.Value.ToString().Contains("License", StringComparison.Ordinal)
+            && key.Value is not (LangId.Settings_ProFeatureHint or LangId.Menu_MnuCheckForUpdate_ProFromStore))
+        {
+            value = value.Replace("ImageGlass", BHelper.AppDisplayName, StringComparison.Ordinal);
+        }
+
         // 3. if value has arguments, return the formatted string
         if (args.Length > 0)
         {

@@ -721,7 +721,7 @@ public partial class Config : PhReactive
     /// </summary>
     public string AutoUpdate
     {
-        get => Get(ConfigId.AutoUpdate, BHelper.FormatUtcRoundtrip(DateTime.UtcNow.AddDays(-30)));
+        get => Get(ConfigId.AutoUpdate, "0");
         set => Set(ConfigId.AutoUpdate, value);
     }
 
